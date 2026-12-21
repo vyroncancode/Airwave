@@ -16,5 +16,8 @@ address, not the address to open in the browser; Airwave redirects it to
 
 ## Open online
 
-Use <https://mrvyron.driflare.com/>. Airwave redirects HTTP visits to HTTPS
-because browsers only allow camera access on secure pages (or localhost).
+The custom domain is `mrvyron.driflare.com`. Camera access requires HTTPS
+(or localhost). GitHub Pages currently has HTTPS enforcement disabled, so do
+not bypass a browser certificate warning. Enable **Enforce HTTPS** in the
+repository's **Settings → Pages** after GitHub has issued a valid certificate.
+Until then, use localhost for the camera.

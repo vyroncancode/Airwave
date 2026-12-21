@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1">
+  <stop stop-color="#f8fafc"/>
+  <stop offset="1" stop-color="#e2e8f0"/>
+ </linearGradient>
+ <linearGradient id="title" x2="0" y2="1">
+  <stop stop-color="#0f172a"/>
+  <stop offset="1" stop-color="#475569"/>
+ </linearGradient>
+ <linearGradient id="wave" x2="1" y2="0">
+  <stop stop-color="#4f46e5"/>
+  <stop offset=".52" stop-color="#ec4899"/>
+  <stop offset="1" stop-color="#06b6d4"/>
+ </linearGradient>
+ <radialGradient id="orb">
+  <stop stop-color="#fff" stop-opacity=".95"/>
+  <stop offset=".55" stop-color="#818cf8" stop-opacity=".55"/>
+  <stop offset="1" stop-color="#4f46e5" stop-opacity=".08"/>
+ </radialGradient>
+ <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+  <circle cx="2" cy="2" r="1.5" fill="#94a3b8" opacity=".3"/>
+ </pattern>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<rect width="1200" height="630" fill="url(#dots)"/>
+<circle cx="1000" cy="150" r="240" fill="#c7d2fe" opacity=".36"/>
+<circle cx="1050" cy="490" r="190" fill="#fbcfe8" opacity=".34"/>
+<rect x="54" y="52" width="1092" height="526" rx="34" fill="#fff" fill-opacity=".72" stroke="#fff" stroke-width="2"/>
+<text x="112" y="160" fill="#4f46e5" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="5">INTERACTIVE HAND PLAY</text>
+<text x="104" y="285" fill="url(#title)" font-family="Arial,sans-serif" font-size="112" font-weight="800" letter-spacing="-6">Airwave</text>
+<text x="112" y="344" fill="#475569" font-family="Arial,sans-serif" font-size="29">Play, paint and move things with your hands.</text>
+<rect x="112" y="392" width="275" height="58" rx="29" fill="#0f172a"/>
+<text x="249" y="429" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700">MUSIC  ·  ART  ·  MOTION</text>
+<path d="M650 375c70-152 120 152 200 0s130-152 205 0" fill="none" stroke="url(#wave)" stroke-linecap="round" stroke-width="18"/>
+<path d="M666 426c64-94 108 94 177 0s115-94 185 0" fill="none" stroke="#6366f1" stroke-linecap="round" stroke-width="6" opacity=".45"/>
+<circle cx="726" cy="218" r="76" fill="url(#orb)"/>
+<circle cx="1020" cy="278" r="43" fill="url(#orb)"/>
+<circle cx="899" cy="470" r="27" fill="#34d399" opacity=".8"/>
+<circle cx="662" cy="493" r="16" fill="#f472b6" opacity=".8"/>
+<circle cx="1080" cy="188" r="12" fill="#f59e0b" opacity=".85"/>
+</svg>
