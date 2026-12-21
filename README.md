@@ -10,14 +10,16 @@ From this directory, start a local web server:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open <http://localhost:8000/> in the browser. `0.0.0.0` is a server bind
+Open <http://localhost:8000/> for the project library or
+<http://localhost:8000/airwave/> for Airwave. `0.0.0.0` is a server bind
 address, not the address to open in the browser; Airwave redirects it to
 `localhost` if used.
 
 ## Open online
 
-The custom domain is `mrvyron.driflare.com`. Camera access requires HTTPS
-(or localhost). GitHub Pages currently has HTTPS enforcement disabled, so do
-not bypass a browser certificate warning. Enable **Enforce HTTPS** in the
-repository's **Settings → Pages** after GitHub has issued a valid certificate.
-Until then, use localhost for the camera.
+The project library is at <https://mrvyron.driflare.com/>. Airwave is at
+<https://mrvyron.driflare.com/airwave/> and AirSocialLogo is at
+<https://mrvyron.driflare.com/AirSocialLogo/>. Camera access requires HTTPS
+(or localhost). Enable **Enforce HTTPS** in the repository's **Settings →
+Pages** after GitHub has issued a valid certificate; until then, use localhost
+for Airwave's camera.

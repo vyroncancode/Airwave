@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="../airsociallogo-icon.svg">
+<title>AirSocialLogo — Social icon studio</title>
+<style>
+:root{--ink:#17191c;--muted:#777d85;--line:#e8eaed;--soft:#f7f8f9;--accent:#17191c;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);z-index:5}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:750;letter-spacing:-.5px;font-size:17px}
+.brandmark{width:29px;height:29px;border-radius:9px;background:#17191c;color:white;display:grid;place-items:center;font-size:14px;font-weight:800}
+.brandmark img{width:100%;height:100%;border-radius:inherit}
+.navright{display:flex;align-items:center;gap:20px;color:#656b73;font-size:13px}
+.navright a{text-decoration:none}.navright a:hover{color:#111}
+.navright .mr{font-weight:700;color:#17191c;padding:8px 12px;border:1px solid var(--line);border-radius:9px}
+main{max-width:1440px;margin:auto;padding:42px clamp(18px,4vw,56px) 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:30px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#8b9097;font-weight:700}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-1.9px;line-height:1.1;margin:8px 0 10px}
+.subtitle{color:var(--muted);max-width:650px;margin:0;font-size:14px}
+.hero-tag{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#656b73;font-size:12px;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:20px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.panel-head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-head h2{font-size:14px;margin:0;font-weight:700;letter-spacing:-.2px}
+.panel-head small{color:var(--muted);font-size:12px}
+.panel-body{padding:18px}
+.searchrow{display:flex;gap:10px;margin-bottom:15px}
+.search{position:relative;flex:1}
+.search input{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 13px 0 38px;outline:none;background:#fff}
+.search:before{content:"⌕";position:absolute;left:13px;top:7px;font-size:22px;color:#9298a0}
+.search input:focus,.field input:focus,.field select:focus{border-color:#9da3ab;box-shadow:0 0 0 3px rgba(20,25,30,.05)}
+.ghost,.solid,.tiny{border:1px solid var(--line);background:white;border-radius:9px;padding:9px 13px;color:#343940;font-weight:600;font-size:12px}
+.ghost:hover,.tiny:hover{background:#f7f8f9}
+.solid{background:#17191c;color:white;border-color:#17191c}.solid:hover{background:#33373d}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:17px}
+.filter{border:1px solid var(--line);background:white;color:#737982;border-radius:999px;padding:6px 11px;font-size:11px}
+.filter.active{background:#17191c;color:white;border-color:#17191c}
+.logo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.logo-option{border:1px solid var(--line);border-radius:11px;background:white;min-height:88px;padding:12px 5px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#555c64;transition:.16s}
+.logo-option:hover{border-color:#aeb4bb;transform:translateY(-2px)}
+.logo-option.selected{border-color:#17191c;background:#f8f9fa;box-shadow:inset 0 0 0 1px #17191c}
+.logo-option img{width:27px;height:27px;object-fit:contain}
+.logo-option span{font-size:10px;font-weight:600;text-align:center}
+.empty{padding:25px;text-align:center;color:#9298a0;font-size:13px;grid-column:1/-1}
+.rightcol{display:grid;gap:16px}
+.preview-wrap{min-height:190px;border:1px dashed #dfe2e6;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:24px;background:#fcfcfd}
+.preview-icons{display:flex;align-items:center;justify-content:center;gap:var(--gap,14px);flex-wrap:wrap}
+.social-link{width:var(--size,48px);height:var(--size,48px);display:grid;place-items:center;border-radius:var(--round,13px);background:var(--bg,transparent);color:var(--icon,#17191c);transition:transform var(--duration,.2s) ease,background var(--duration,.2s) ease,color var(--duration,.2s) ease,box-shadow var(--duration,.2s) ease; text-decoration:none}
+.social-link img{width:52%;height:52%;object-fit:contain;filter:var(--filter,none)}
+.social-link.effect-lift:hover{transform:translateY(-6px)}
+.social-link.effect-scale:hover{transform:scale(1.16)}
+.social-link.effect-rotate:hover{transform:rotate(-12deg) scale(1.08)}
+.social-link.effect-glow:hover{box-shadow:0 0 0 5px var(--glow,rgba(0,0,0,.1)),0 8px 20px rgba(0,0,0,.10)}
+.social-link.effect-fill:hover{background:var(--hover-bg,#17191c);color:var(--hover-icon,#fff)}
+.social-link.effect-fill:hover img{filter:var(--hover-filter,brightness(0) invert(1))}
+.preview-note{font-size:11px;color:#9298a0;text-align:center;margin-top:12px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:11px;font-weight:700;color:#535a62}
+.field input[type="text"],.field input[type="url"],.field select{width:100%;height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px;outline:none;background:white;color:#272b30;font-size:12px}
+.field input[type="color"]{width:100%;height:38px;padding:4px;border:1px solid var(--line);border-radius:9px;background:white}
+.range-line{display:flex;align-items:center;gap:10px}
+.range-line input{flex:1;accent-color:#17191c}
+.range-value{font-size:11px;color:#6d737b;min-width:35px;text-align:right;font-variant-numeric:tabular-nums}
+.helper{font-size:10px;color:#9298a0}
+.selected-list{display:grid;gap:8px}
+.selected-item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px}
+.selected-item img{width:24px;height:24px;object-fit:contain;justify-self:center}
+.selected-item strong{display:block;font-size:12px}
+.selected-item small{display:block;color:#9298a0;font-size:10px}
+.remove{border:0;background:transparent;color:#9298a0;font-size:18px;padding:4px 7px}.remove:hover{color:#c33}
+.list-empty{font-size:12px;color:#9298a0;text-align:center;padding:15px;border:1px dashed var(--line);border-radius:10px}
+.export-tabs{display:flex;gap:5px}
+.tab{border:0;background:transparent;padding:6px 9px;border-radius:7px;color:#7b8189;font-size:11px}
+.tab.active{background:#f0f1f2;color:#17191c;font-weight:700}
+.codebox{background:#17191c;color:#e8eaed;border-radius:10px;padding:14px;min-height:125px;max-height:220px;overflow:auto;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}
+.export-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.footer{border-top:1px solid var(--line);margin-top:35px;padding-top:20px;display:flex;justify-content:space-between;gap:15px;color:#9298a0;font-size:11px}
+.footer strong{color:#343940}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);background:#17191c;color:white;padding:10px 15px;border-radius:9px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.rightcol{grid-template-columns:1fr 1fr}.rightcol .export-panel{grid-column:1/-1}}
+@media(max-width:620px){main{padding-top:28px}.hero{align-items:flex-start;flex-direction:column}.rightcol{grid-template-columns:1fr}.rightcol .export-panel{grid-column:auto}.logo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.navright{gap:10px}.navright>a:not(.mr){display:none}.controls{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="AirSocialLogo home"><span class="brandmark"><img src="../airsociallogo-icon.svg" alt=""></span><span>AirSocialLogo</span></a>
+  <nav class="navright"><a href="#library">Library</a><a href="#customize">Customize</a><a href="#export">Export</a><a class="mr" href="https://mrvyron.driflare.com" target="_blank" rel="noopener">MrVyron ↗</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div><div class="eyebrow">A lightweight icon customization studio</div><h1>Your socials. Your style.</h1><p class="subtitle">Choose the platforms you use, add your links, customize every detail and export clean code for your website.</p></div>
+    <div class="hero-tag">Free icon builder · No account required</div>
+  </section>
+  <div class="workspace">
+    <section class="panel" id="library">
+      <div class="panel-head"><h2>01 / Choose your logos</h2><small id="libraryCount">0 selected</small></div>
+      <div class="panel-body">
+        <div class="searchrow"><div class="search"><input id="search" type="search" placeholder="Search social platforms..." aria-label="Search logos"></div><button class="ghost" id="clearSearch">Clear</button></div>
+        <div class="filters" id="filters">
+          <button class="filter active" data-category="All">All platforms</button>
+          <button class="filter" data-category="Social">Social</button>
+          <button class="filter" data-category="Video">Video</button>
+          <button class="filter" data-category="Messaging">Messaging</button>
+          <button class="filter" data-category="Developer">Developer</button>
+          <button class="filter" data-category="Creative">Creative</button>
+        </div>
+        <div class="logo-grid" id="logoGrid"></div>
+      </div>
+    </section>
+    <div class="rightcol">
+      <section class="panel">
+        <div class="panel-head"><h2>02 / Live preview</h2><small>Hover to test</small></div>
+        <div class="panel-body">
+          <div class="preview-wrap"><div class="preview-icons" id="preview"></div></div>
+          <div class="preview-note">Your selected icons update here as you customize them.</div>
+        </div>
+      </section>
+      <section class="panel" id="customize">
+        <div class="panel-head"><h2>03 / Customize appearance</h2><small>Global styling</small></div>
+        <div class="panel-body">
+          <div class="controls">
+            <div class="field full"><label for="iconSize">ICON SIZE</label><div class="range-line"><input id="iconSize" type="range" min="20" max="112" value="48"><span class="range-value" id="sizeValue">48px</span></div></div>
+            <div class="field"><label for="iconColor">ICON COLOR</label><input id="iconColor" type="color" value="#17191c"></div>
+            <div class="field"><label for="hoverColor">HOVER COLOR</label><input id="hoverColor" type="color" value="#ffffff"></div>
+            <div class="field"><label for="backgroundColor">BACKGROUND</label><input id="backgroundColor" type="color" value="#ffffff"></div>
+            <div class="field"><label for="hoverBackground">HOVER BACKGROUND</label><input id="hoverBackground" type="color" value="#17191c"></div>
+            <div class="field"><label for="shape">ICON CONTAINER</label><select id="shape"><option value="12px">Rounded</option><option value="50%">Circle</option><option value="4px">Slightly rounded</option><option value="0px">Square</option></select></div>
+            <div class="field"><label for="effect">HOVER EFFECT</label><select id="effect"><option value="lift">Lift up</option><option value="scale">Scale</option><option value="rotate">Rotate</option><option value="glow">Glow</option><option value="fill">Color fill</option><option value="none">No effect</option></select></div>
+            <div class="field"><label for="duration">ANIMATION SPEED</label><select id="duration"><option value="0.12">Fast</option><option value="0.2" selected>Normal</option><option value="0.35">Slow</option><option value="0.6">Very slow</option></select></div>
+            <div class="field"><label for="gap">ICON SPACING</label><div class="range-line"><input id="gap" type="range" min="0" max="40" value="14"><span class="range-value" id="gapValue">14px</span></div></div>
+            <div class="field full"><label for="linkTarget">LINK BEHAVIOUR</label><select id="linkTarget"><option value="_blank">Open in new tab</option><option value="_self">Open in same tab</option></select></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>04 / Your selection</h2><button class="tiny" id="removeAll">Remove all</button></div>
+        <div class="panel-body"><div class="selected-list" id="selectedList"><div class="list-empty">Choose logos from the library to get started.</div></div></div>
+      </section>
+      <section class="panel export-panel" id="export">
+        <div class="panel-head"><h2>05 / Export your code</h2><div class="export-tabs"><button class="tab active" data-tab="html">HTML</button><button class="tab" data-tab="css">CSS</button><button class="tab" data-tab="all">HTML + CSS</button></div></div>
+        <div class="panel-body">
+          <div class="codebox" id="codeOutput" aria-label="Generated code"></div>
+          <div class="export-actions"><button class="solid" id="copyCode">Copy code</button><button class="ghost" id="downloadCode">Download .html</button></div>
+          <div class="helper" style="margin-top:9px">Icons load from Iconify's Simple Icons collection, so an internet connection is needed to display them.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <footer class="footer"><span><strong>AirSocialLogo</strong> · Made for creators and builders.</span><span>Created by <strong>Mr Vyron</strong> · Part of Driflare</span></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const logos=[
+["Instagram","instagram","Social"],["Facebook","facebook","Social"],["X","x","Social"],["Threads","threads","Social"],["TikTok","tiktok","Video"],["YouTube","youtube","Video"],["Twitch","twitch","Video"],["Snapchat","snapchat","Social"],["Pinterest","pinterest","Social"],["Reddit","reddit","Social"],["LinkedIn","linkedin","Social"],["Tumblr","tumblr","Social"],["Mastodon","mastodon","Social"],["Bluesky","bluesky","Social"],["Discord","discord","Messaging"],["WhatsApp","whatsapp","Messaging"],["Telegram","telegram","Messaging"],["Messenger","messenger","Messaging"],["Signal","signal","Messaging"],["Slack","slack","Messaging"],["GitHub","github","Developer"],["GitLab","gitlab","Developer"],["Stack Overflow","stackoverflow","Developer"],["CodePen","codepen","Developer"],["Dev.to","devdotto","Developer"],["Dribbble","dribbble","Creative"],["Behance","behance","Creative"],["Figma","figma","Creative"],["Medium","medium","Creative"],["Vimeo","vimeo","Video"],["Spotify","spotify","Creative"],["SoundCloud","soundcloud","Creative"],["Kick","kick","Video"],["Kaggle","kaggle","Developer"],["Product Hunt","producthunt","Developer"],["Patreon","patreon","Creative"],["Substack","substack","Creative"],["Buy Me a Coffee","buymeacoffee","Creative"],["WordPress","wordpress","Developer"],["Trello","trello","Developer"],["Google","google","Social"],["Apple","apple","Developer"]];
+const $=id=>document.getElementById(id);
+let selected=[],category="All",activeTab="html";
+const iconUrl=(slug,color)=>`https://api.iconify.design/simple-icons/${slug}.svg?color=${encodeURIComponent(color)}`;
+function notify(message){const t=$("toast");t.textContent=message;t.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.remove("show"),1800)}
+function renderLibrary(){
+ const q=$("search").value.trim().toLowerCase();
+ const list=logos.filter(x=>(category==="All"||x[2]===category)&&x[0].toLowerCase().includes(q));
+ $("logoGrid").innerHTML=list.length?list.map(([name,slug])=>{const on=selected.some(s=>s.slug===slug);return `<button class="logo-option ${on?"selected":""}" data-slug="${slug}" aria-pressed="${on}"><img src="${iconUrl(slug,"#17191c")}" alt="" loading="lazy"><span>${name}</span></button>`}).join(""):`<div class="empty">No matching platforms found.</div>`;
+ $("libraryCount").textContent=`${selected.length} selected`;
+}
+function getSettings(){return {size:+$("iconSize").value,color:$("iconColor").value,hoverColor:$("hoverColor").value,bg:$("backgroundColor").value,hoverBg:$("hoverBackground").value,shape:$("shape").value,effect:$("effect").value,duration:$("duration").value,gap:+$("gap").value,target:$("linkTarget").value}}
+function renderPreview(){
+ const s=getSettings();$("sizeValue").textContent=s.size+"px";$("gapValue").textContent=s.gap+"px";
+ $("preview").style.setProperty("--gap",s.gap+"px");
+ $("preview").innerHTML=selected.length?selected.map(item=>`<a class="social-link effect-${s.effect}" href="${safeAttr(item.url||"#")}" target="${s.target}" rel="noopener noreferrer" aria-label="${safeAttr(item.name)}" title="${safeAttr(item.name)}" style="--size:${s.size}px;--round:${s.shape};--icon:${s.color};--bg:${s.bg};--hover-bg:${s.hoverBg};--hover-icon:${s.hoverColor};--duration:${s.duration}s"><img src="${iconUrl(item.slug,s.color)}" alt=""></a>`).join(""):`<div style="color:#a0a5ab;font-size:12px">Your social icons will appear here</div>`;
+}
+function renderSelected(){
+ $("selectedList").innerHTML=selected.length?selected.map((item,i)=>`<div class="selected-item"><img src="${iconUrl(item.slug,"#17191c")}" alt=""><div><strong>${item.name}</strong><input aria-label="${item.name} profile URL" data-index="${i}" class="profile-url" type="url" placeholder="https://..." value="${safeAttr(item.url)}" style="margin-top:5px;width:100%;height:29px;border:1px solid #e8eaed;border-radius:7px;padding:0 8px;font-size:11px"></div><button class="remove" data-remove="${item.slug}" aria-label="Remove ${item.name}">×</button></div>`).join(""):`<div class="list-empty">Choose logos from the library to get started.</div>`;
+}
+function safeAttr(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function buildHtml(){const s=getSettings();return selected.map(item=>`<a class="air-social-icon effect-${s.effect}" href="${item.url||"#"}" target="${s.target}" rel="noopener noreferrer" aria-label="${item.name}"><img src="${iconUrl(item.slug,s.color)}" alt="${item.name}"></a>`).join("\n")}
+function buildCss(){const s=getSettings();return `.air-social-icons{display:flex;align-items:center;gap:${s.gap}px;flex-wrap:wrap}\n.air-social-icon{width:${s.size}px;height:${s.size}px;display:grid;place-items:center;border-radius:${s.shape};background:${s.bg};transition:transform ${s.duration}s ease,background ${s.duration}s ease,box-shadow ${s.duration}s ease}\n.air-social-icon img{width:52%;height:52%}\n.air-social-icon.effect-lift:hover{transform:translateY(-6px)}\n.air-social-icon.effect-scale:hover{transform:scale(1.16)}\n.air-social-icon.effect-rotate:hover{transform:rotate(-12deg) scale(1.08)}\n.air-social-icon.effect-glow:hover{box-shadow:0 0 0 5px ${s.hoverBg}22,0 8px 20px #0002}\n.air-social-icon.effect-fill:hover{background:${s.hoverBg}}\n.air-social-icon.effect-fill:hover img{filter:brightness(0) invert(1)}\n/* Icon SVGs use the selected color in their image URL. */`}
+function updateCode(){const html=buildHtml(),css=buildCss();let output=activeTab==="html"?`<div class="air-social-icons">\n${html||"  <!-- Choose at least one logo -->"}\n</div>`:activeTab==="css"?css:`<!-- HTML -->\n<div class="air-social-icons">\n${html||"  <!-- Choose at least one logo -->"}\n</div>\n\n/* CSS */\n${css}`;
+ $("codeOutput").textContent=output}
+function refresh(){renderLibrary();renderPreview();renderSelected();updateCode()}
+$("logoGrid").addEventListener("click",e=>{const b=e.target.closest("[data-slug]");if(!b)return;const logo=logos.find(x=>x[1]===b.dataset.slug);const idx=selected.findIndex(x=>x.slug===logo[1]);if(idx>=0)selected.splice(idx,1);else selected.push({name:logo[0],slug:logo[1],url:""});refresh()});
+$("selectedList").addEventListener("input",e=>{if(e.target.classList.contains("profile-url")){const i=+e.target.dataset.index;if(selected[i]){selected[i].url=e.target.value;renderPreview();updateCode()}}});
+$("selectedList").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){selected=selected.filter(x=>x.slug!==b.dataset.remove);refresh()}});
+$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderLibrary()});
+$("search").addEventListener("input",renderLibrary);$("clearSearch").addEventListener("click",()=>{$("search").value="";renderLibrary()});
+["iconSize","iconColor","hoverColor","backgroundColor","hoverBackground","shape","effect","duration","gap","linkTarget"].forEach(id=>$(id).addEventListener("input",()=>{renderPreview();updateCode()}));
+$("removeAll").addEventListener("click",()=>{selected=[];refresh()});
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));updateCode()}));
+$("copyCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("codeOutput").textContent);notify("Code copied to clipboard")}catch(e){notify("Copy unavailable — select and copy the code")}});
+$("downloadCode").addEventListener("click",()=>{const css=buildCss(),html=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My social links</title><style>body{font-family:Arial,sans-serif;padding:30px}.air-social-icons{display:flex;align-items:center;gap:${getSettings().gap}px;flex-wrap:wrap}${css.replaceAll("\n","\n")}</style></head><body><div class="air-social-icons">${buildHtml()}</div></body></html>`;const blob=new Blob([html],{type:"text/html"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="air-social-logos.html";a.click();URL.revokeObjectURL(a.href);notify("HTML file downloaded")});
+refresh();
+</script>
+</body>
+</html>

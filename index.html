@@ -1,534 +1,165 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Play music, paint with light, pop bubbles and steer a swarm using only your hands.">
-<meta name="theme-color" content="#f8fafc">
-<link rel="icon" type="image/svg+xml" href="airwave-icon.svg">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Airwave">
-<meta property="og:description" content="Play, paint and move things with your hands.">
-<meta property="og:url" content="https://mrvyron.driflare.com/">
-<meta property="og:image" content="https://mrvyron.driflare.com/airwave-preview.svg">
-<meta property="og:image:type" content="image/svg+xml">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Airwave">
-<meta name="twitter:description" content="Play, paint and move things with your hands.">
-<meta name="twitter:image" content="https://mrvyron.driflare.com/airwave-preview.svg">
-<script>
-if(location.hostname==='0.0.0.0'){
- const url=new URL(location.href);url.hostname='localhost';location.replace(url.href);
-}
-</script>
-<title>Airwave: play, paint and move things with your hands</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#0f172a;--mute:#64748b;--soft:#94a3b8;--line:#e2e8f0;--acc:#4f46e5;--bg:#f8fafc;
- --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--disp:"Bricolage Grotesque","DM Sans",system-ui,sans-serif}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
-#stage{position:fixed;inset:0;width:100%;height:100%}
-.bar{position:fixed;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;max-width:min(640px,86vw);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;background:rgba(255,255,255,.84);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(15,23,42,.08);box-shadow:0 10px 30px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.9);border-radius:999px;z-index:5;transition:transform .75s cubic-bezier(.68,-.45,.27,1.35),opacity .5s}
-.bar::-webkit-scrollbar{display:none}
-.bar button{flex:none;scroll-snap-align:center;font:600 14px var(--body);color:var(--mute);background:none;border:0;padding:9px 18px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s;white-space:nowrap}
-.bar button:hover{color:var(--ink)}.bar button.on{background:linear-gradient(180deg,#1e293b,#0f172a);color:#fff;box-shadow:0 4px 12px rgba(15,23,42,.22)}
-button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.pill{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:11px 20px;background:rgba(255,255,255,.86);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(15,23,42,.08);box-shadow:0 8px 24px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.9);border-radius:999px;font-size:14px;color:var(--mute);z-index:5;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
-.pill b{color:var(--ink);font-weight:600}
-.cam{position:fixed;left:20px;bottom:20px;width:220px;height:165px;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.9);box-shadow:0 12px 28px rgba(15,23,42,.18);background:#0f172a;z-index:4;display:none;transition:border-color .25s,box-shadow .25s}
-.cam.live{display:block}.cam.seen{border-color:var(--acc);box-shadow:0 12px 30px rgba(79,70,229,.28)}
-.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.cam canvas{position:absolute;inset:0;width:100%;height:100%}
-.cam i{position:absolute;top:9px;left:9px;display:flex;align-items:center;gap:6px;font:600 11px var(--body);font-style:normal;color:#fff;background:rgba(15,23,42,.68);backdrop-filter:blur(6px);padding:4px 9px;border-radius:999px}
-.cam i::before{content:"";width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
-.tools{position:fixed;top:max(18px,env(safe-area-inset-top));right:20px;display:none;gap:8px;z-index:5}
-.tools button{width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(15,23,42,.1);background:linear-gradient(180deg,#fff,#f1f5f9);color:var(--ink);cursor:pointer;box-shadow:0 1px 0 #fff inset,0 4px 12px rgba(15,23,42,.1);transition:transform .15s,border-color .2s}
-.tools button:hover{border-color:var(--ink)}.tools button:active{transform:translateY(1px) scale(.96)}
-.tools svg,.arr svg,#navTab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#clear{display:none}
-#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;overflow:auto;background:radial-gradient(circle at 50% 25%,rgba(79,70,229,.07),transparent 55%),radial-gradient(circle,#cbd5e1 1px,transparent 1.2px) 0 0/26px 26px,#fff;transition:opacity .45s}
-#intro.hide{opacity:0;pointer-events:none}
-.card{max-width:860px;text-align:center}
-.card h1{font:800 clamp(52px,11vw,92px)/.95 var(--disp);letter-spacing:-.045em;background:linear-gradient(180deg,#0f172a 35%,#475569 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.card .sub{margin:20px auto 0;max-width:450px;color:var(--mute);font-size:18px;line-height:1.55}
-.go{position:relative;z-index:2;cursor:pointer;margin-top:0;display:inline-flex;align-items:center;gap:10px;font:600 16px var(--body);color:#fff;background:linear-gradient(180deg,#1e293b,#0f172a);border:0;padding:16px 34px;border-radius:999px;box-shadow:0 12px 24px rgba(15,23,42,.2),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .15s,background .2s}
-.go:hover{background:linear-gradient(180deg,#6366f1,#4f46e5);transform:translateY(-1px)}.go:disabled{background:var(--soft);cursor:wait;transform:none}.go svg{width:20px;height:20px}
-#stat{margin-top:16px;min-height:22px;font-size:14px;color:var(--mute)}
-#err{margin:6px auto 0;max-width:420px;color:#b91c1c;font-size:14px;line-height:1.5}
-@media(max-width:620px){.cam{width:132px;height:99px;left:12px;bottom:72px}.bar button{padding:9px 12px;font-size:13px}.tools{top:70px;right:12px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.bar.away{transform:translateX(calc(-50% + 62vw)) translateY(-30px) rotate(10deg) scale(.55);opacity:0;pointer-events:none}
-#navTab{position:fixed;right:0;top:50%;margin-top:-24px;width:34px;height:48px;border:1px solid var(--line);border-right:0;border-radius:14px 0 0 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);color:var(--ink);font:600 20px var(--body);cursor:pointer;z-index:6;display:none;transition:background .2s}
-#navTab:hover{background:#f1f5f9}#navTab.shown{display:grid;place-items:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes pop{from{transform:translateX(40px) scale(.6);opacity:0}}
-.cam.hid{display:none!important}
-@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
-@keyframes spin{to{--a:360deg}}
-.ring{position:relative;z-index:1;display:inline-block;margin-top:32px;border-radius:999px}
-.ring::before{content:"";pointer-events:none;position:absolute;inset:-6px;border-radius:999px;padding:3px;background:conic-gradient(from var(--a),transparent 0 60%,var(--acc));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s}
-.ring.load::before{opacity:1;animation:spin 1s linear infinite}
-.ring.done::before{opacity:1;background:#22c55e;animation:none}
-.social{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:14px;font-size:14px}
-.social a{display:flex;width:44px;height:44px;align-items:center;justify-content:center;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.08);transition:color .2s,border-color .2s,transform .2s}
-.social a:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-2px)}.social svg{width:19px;height:19px}
-.sl{display:none}.off .sl{display:block}
-.arr{flex:none;position:sticky;z-index:2;align-self:center;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(15,23,42,.12);color:var(--ink);cursor:pointer;opacity:0;transition:opacity .2s,transform .15s}
-.arr.l{left:0}.arr.r{right:0}.bar:hover .arr{opacity:1}.arr:active{transform:scale(.9)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="Explore creative tools and experiments by Mr Vyron.">
+  <link rel="icon" type="image/svg+xml" href="./driflare-icon.svg">
+  <title>Driflare — Project library</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #68738a;
+      --line: #e4e8f0;
+      --accent: #5549df;
+      font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(107, 99, 242, .10), transparent 34rem),
+        #f6f7fb;
+    }
+    a { color: inherit; }
+    .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 28px 0;
+    }
+    .brand-icon { width: 42px; height: 42px; }
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: .12em; }
+    .brand-label { margin-top: 2px; color: var(--muted); font-size: 12px; }
+    main { padding: clamp(42px, 8vw, 88px) 0 80px; }
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 720px;
+      margin: 0;
+      font-size: clamp(42px, 8vw, 76px);
+      letter-spacing: -.065em;
+      line-height: .98;
+    }
+    .intro {
+      max-width: 560px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: clamp(16px, 2vw, 19px);
+      line-height: 1.65;
+    }
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 56px;
+    }
+    .project {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 380px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .86);
+      box-shadow: 0 14px 40px rgba(29, 39, 67, .06);
+      text-decoration: none;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .project:hover {
+      transform: translateY(-4px);
+      border-color: #c9c8f5;
+      box-shadow: 0 22px 48px rgba(29, 39, 67, .11);
+    }
+    .project:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .art {
+      position: relative;
+      display: grid;
+      min-height: 220px;
+      place-items: center;
+      overflow: hidden;
+      background: #edf0fb;
+    }
+    .art img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+    .social-art { display: flex; align-items: center; justify-content: center; gap: 13px; background: #f1f0ff; }
+    .social-art span {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border: 1px solid rgba(31, 35, 44, .10);
+      border-radius: 17px;
+      background: #fff;
+      color: #242832;
+      font-size: 21px;
+      font-weight: 800;
+      box-shadow: 0 9px 24px rgba(39, 42, 76, .10);
+    }
+    .social-art span:nth-child(2) { transform: translateY(-19px); color: #5145d8; }
+    .social-art span:nth-child(3) { transform: translateY(14px); }
+    .social-art span:nth-child(4) { color: #db3156; }
+    .project-copy { padding: 24px 26px 26px; }
+    .project-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    h2 { margin: 0; font-size: 23px; letter-spacing: -.04em; }
+    .arrow { color: var(--accent); font-size: 22px; transition: transform .2s ease; }
+    .project:hover .arrow { transform: translate(3px, -3px); }
+    .project-copy p { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    footer { padding: 0 0 28px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 700px) {
+      .shell { width: min(100% - 32px, 520px); }
+      .projects { grid-template-columns: 1fr; gap: 16px; margin-top: 38px; }
+      .project { min-height: 350px; }
+      .art { min-height: 200px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<canvas id="stage"></canvas>
-<div class="cam" id="camBox"><video id="cam" playsinline muted></video><canvas id="pv"></canvas><i id="badge">Live</i></div>
-<nav class="bar" aria-label="Mode"><span class="arr l" role="button" aria-label="Previous mode"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
-  <button data-m="swarm" class=on>Swarm</button><button data-m="piano">Piano</button><button data-m="draw">Draw</button><button data-m="pop">Pop</button><button data-m="signs">Signs</button><button data-m="trails">Trails</button><button data-m="ripples">Ripples</button><button data-m="fireworks">Fireworks</button><button data-m="drums">Drums</button><button data-m="theremin">Theremin</button><button data-m="rps">Rock Paper</button>
-<span class="arr r" role="button" aria-label="Next mode"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></nav>
-<button id="navTab" aria-label="Show modes" title="Show modes"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="16" cy="12" r="1"/></svg></button>
-<div class="tools"><button id="clear" title="Clear drawing" aria-label="Clear drawing"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button id="save" title="Save image" aria-label="Save image"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></button><button id="mute" title="Sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="sl" d="M3 3l18 18"/></svg></button><button id="pvt" title="Camera preview" aria-label="Camera preview"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/><path class="sl" d="M3 3l18 18"/></svg></button></div>
-<div class="pill" id="hint"></div>
-<div id="intro"><div class="card">
-  <h1>Airwave</h1>
-  <p class="sub">Play music, paint with light, pop bubbles and steer a swarm using only your hands.</p>
-  <span class="ring" id="ring"><button class="go" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="goT">Start camera</span></button></span>
-  <div id="stat" aria-live="polite"></div><div id="err" role="alert"></div>
-</div>
-<div class="social"><a href="https://x.com/mrvyron" target="_blank" rel="noopener" aria-label="X: x.com/mrvyron" title="x.com/mrvyron"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://github.com/vyroncancode" target="_blank" rel="noopener" aria-label="GitHub: github.com/vyroncancode" title="github.com/vyroncancode"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a></div></div>
-
-<script>
-const $=s=>document.querySelector(s);
-const cv=$('#stage'),ctx=cv.getContext('2d'),vid=$('#cam'),hint=$('#hint'),camBox=$('#camBox'),pv=$('#pv'),pc=pv.getContext('2d'),badge=$('#badge'),intro=$('#intro');
-const ink=document.createElement('canvas'),ictx=ink.getContext('2d');
-let W,H,mode='swarm',hands=[],raw=[],gest=[],lm=null,lastT=-1,audio=null,hue=230,pins=[],sm=[],seen=false,fistAt=0,dn=0,dt=performance.now();
-const FONT='"DM Sans",system-ui,sans-serif',DISP='"Bricolage Grotesque","DM Sans",system-ui,sans-serif';
-const HINTS={swarm:'<b>Point</b> to attract, <b>pinch</b> to scatter, <b>fist</b> to pull in.',piano:'<b>Dip</b> your fingertips into the keys.',draw:'<b>Pinch</b> to draw. <b>Hold a fist</b> to clear.',pop:'<b>Touch</b> the bubbles with your fingertips.',signs:'<b>Try</b> a fist, peace sign, thumbs up or rock sign.',trails:'<b>Wave</b> to paint light trails from every fingertip.',ripples:'<b>Move</b> your index finger across the water.',fireworks:'<b>Pinch</b> to launch a firework.',drums:'<b>Tap</b> your fingertips on the four pads.',theremin:'<b>Left or right</b> changes pitch, <b>up or down</b> changes volume.',rps:'<b>Rock</b> is a fist, <b>paper</b> an open palm, <b>scissors</b> a peace sign.'};
-const FINGERS=[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20]];
-const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-const FC=['#f59e0b','#4f46e5','#10b981','#ec4899','#06b6d4'];
-const NONE='Hold a hand up to the camera';
-
-/* Cached soft glow sprite for fast realistic lighting without per-frame shadowBlur */
-const glowSprite=(()=>{
- const c=document.createElement('canvas');c.width=c.height=64;
- const g=c.getContext('2d').createRadialGradient(32,32,1,32,32,32);
- g.addColorStop(0,'rgba(255,255,255,1)');
- g.addColorStop(.35,'rgba(255,255,255,.45)');
- g.addColorStop(1,'rgba(255,255,255,0)');
- const x=c.getContext('2d');x.fillStyle=g;x.fillRect(0,0,64,64);return c;
-})();
-
-function resize(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
- for(const c of[cv,ink]){c.width=W*d;c.height=H*d}
- ctx.setTransform(d,0,0,d,0,0);ictx.setTransform(d,0,0,d,0,0);paintBg();pvSize()}
-function pvSize(){const d=Math.min(devicePixelRatio||1,2);pv.width=pv.clientWidth*d;pv.height=pv.clientHeight*d}
-addEventListener('resize',resize);
-
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const pinch=h=>dist(h[4],h[8])<dist(h[0],h[9])*.38;
-function paintBg(){
- const g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,'#ffffff');g.addColorStop(1,'#eef2f7');
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-}
-const white=paintBg;
-
-function gesture(r){
- const q=r.map(p=>({x:p.x*1.333,y:p.y})),d=(a,b)=>dist(q[a],q[b]);
- const e=[d(4,17)>d(3,17)*1.12,...[[8,6],[12,10],[16,14],[20,18]].map(([t,k])=>d(t,0)>d(k,0)*1.08)];
- const [t,i,m,g,l]=e,n=e.filter(Boolean).length;
- if(d(4,8)<d(0,9)*.38)return'Pinch';
- if(!i&&!m&&!g&&!l)return t&&q[4].y<q[3].y-.03?'Thumbs up':'Fist';
- if(i&&!m&&!g&&!l)return'Point';
- if(i&&m&&!g&&!l)return'Peace';
- if(i&&l&&!m&&!g)return'Rock';
- return n===5?'Open palm':n+' fingers';
-}
-function smooth(nh){return nh.map((h,i)=>{const o=hands[i];if(!o||o.length!==21)return h;
- return h.map((p,j)=>{const a=Math.min(.95,.45+dist(p,o[j])*.012);return{x:o[j].x+(p.x-o[j].x)*a,y:o[j].y+(p.y-o[j].y)*a}})})}
-
-function tone(f,dur=1.3,type='triangle'){
- if(!audio)return;const t=audio.currentTime,o=audio.createOscillator(),o2=audio.createOscillator(),g=audio.createGain();
- o.type=type;o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;
- const g2=audio.createGain();g2.gain.value=.14;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);
- o.connect(g);o2.connect(g2);g2.connect(g);g.connect(audio.destination);
- o.start(t);o2.start(t);o.stop(t+dur+.1);o2.stop(t+dur+.1);
-}
-
-/* swarm: luminous particles with depth shading */
-const P=Array.from({length:850},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:0,vy:0}));
-function swarm(){
- ctx.fillStyle='rgba(248,250,252,.22)';ctx.fillRect(0,0,W,H);
- for(const p of P){
-  if(!hands.length){p.vx+=(Math.random()-.5)*.25;p.vy+=(Math.random()-.5)*.25}
-  hands.forEach((h,k)=>{
-   const fist=gest[k]==='Fist',t=fist?h[9]:h[8],dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy)+1;
-   const f=(pinch(h)?-2.2:fist?1.5:.7)*Math.min(260/d,3);
-   p.vx+=dx/d*f;p.vy+=dy/d*f;
-  });
-  p.vx*=.93;p.vy*=.93;p.x+=p.vx;p.y+=p.vy;
-  if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
-  const spd=Math.hypot(p.vx,p.vy),h=(235+Math.min(spd*14,120))%360;
-  ctx.fillStyle=`hsl(${h} 82% 54%)`;
-  ctx.beginPath();ctx.arc(p.x,p.y,Math.min(3.4,1.5+spd*.22),0,7);ctx.fill();
- }
-}
-
-/* piano: mahogany rail, ivory bevels, glossy black sharps */
-const NOTES=[['C',261.63],['D',293.66],['E',329.63],['F',349.23],['G',392],['A',440],['B',493.88],['C',523.25]],SHARPS=[[1,277.18],[2,311.13],[4,369.99],[5,415.3],[6,466.16]],keyOn=Array(8).fill(false),blkOn=Array(5).fill(false);
-function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.closePath()}
-function piano(){
- white();const top=H*.46,kh=H-top-86,kw=W/8,tp=allTips(),bw=kw*.56,bh=kh*.6;
- const inB=(t,j)=>{const x=SHARPS[j][0]*kw;return t.x>x-bw/2&&t.x<x+bw/2&&t.y>top&&t.y<top+bh};
- const rail=ctx.createLinearGradient(0,top-18,0,top);rail.addColorStop(0,'#334155');rail.addColorStop(1,'#0f172a');
- ctx.fillStyle=rail;ctx.fillRect(0,top-18,W,18);
- ctx.fillStyle='#dc2626';ctx.fillRect(0,top-3,W,3);
- NOTES.forEach(([n,f],i)=>{
-  const x0=i*kw,on=tp.some(t=>t.x>=x0&&t.x<x0+kw&&t.y>top&&!SHARPS.some((_,j)=>inB(t,j)));
-  if(on&&!keyOn[i])tone(f);keyOn[i]=on;
-  const d=on?6:0,g=ctx.createLinearGradient(0,top+d,0,top+kh);
-  g.addColorStop(0,on?'#e2e8f0':'#ffffff');g.addColorStop(.86,on?'#cbd5e1':'#f8fafc');g.addColorStop(1,'#cbd5e1');
-  rr(x0+2,top+d,kw-4,kh-d,12);ctx.fillStyle=g;ctx.fill();
-  ctx.fillStyle='rgba(15,23,42,.12)';ctx.fillRect(x0+3,top+d+kh-d-14,kw-6,12);
-  ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;ctx.stroke();
-  ctx.fillStyle='#64748b';ctx.font='600 14px '+FONT;ctx.textAlign='center';ctx.fillText(n,x0+kw/2,top+kh-20);
- });
- SHARPS.forEach(([p,f],j)=>{
-  const x=p*kw,on=tp.some(t=>inB(t,j));if(on&&!blkOn[j])tone(f);blkOn[j]=on;
-  const d=on?4:0,g=ctx.createLinearGradient(x-bw/2,top,x+bw/2,top);
-  g.addColorStop(0,'#1e293b');g.addColorStop(.28,'#475569');g.addColorStop(.55,'#0f172a');g.addColorStop(1,'#020617');
-  ctx.fillStyle='rgba(15,23,42,.32)';rr(x-bw/2+2,top+6,bw,bh,8);ctx.fill();
-  rr(x-bw/2,top-4+d,bw,bh-d,8);ctx.fillStyle=g;ctx.fill();
-  ctx.strokeStyle=on?'#6366f1':'rgba(255,255,255,.16)';ctx.lineWidth=on?2:1;ctx.stroke();
-  const gl=ctx.createLinearGradient(0,top+d,0,top+d+bh*.55);gl.addColorStop(0,'rgba(255,255,255,.32)');gl.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=gl;rr(x-bw/2+4,top+d,bw-8,bh*.45,5);ctx.fill();
- });
-}
-
-/* draw: dual-pass luminous brush on persistent ink layer */
-function draw(){
- hands.forEach((h,i)=>{
-  const m={x:(h[4].x+h[8].x)/2,y:(h[4].y+h[8].y)/2},s=sm[i]||(sm[i]={x:m.x,y:m.y});
-  s.x+=(m.x-s.x)*.6;s.y+=(m.y-s.y)*.6;
-  if(pinch(h)){
-   if(pins[i]){
-    hue=(hue+1.6)%360;
-    ictx.lineCap='round';ictx.lineJoin='round';
-    ictx.strokeStyle=`hsla(${hue} 90% 58% / .25)`;ictx.lineWidth=18;
-    ictx.beginPath();ictx.moveTo(pins[i].x,pins[i].y);ictx.lineTo(s.x,s.y);ictx.stroke();
-    ictx.strokeStyle=`hsl(${hue} 85% 52%)`;ictx.lineWidth=6.5;
-    ictx.beginPath();ictx.moveTo(pins[i].x,pins[i].y);ictx.lineTo(s.x,s.y);ictx.stroke();
-   }
-   pins[i]={x:s.x,y:s.y};
-  }else pins[i]=null;
- });
- if(gest.includes('Fist')){const n=performance.now();fistAt=fistAt||n;if(n-fistAt>900){ictx.clearRect(0,0,W,H);fistAt=n+1500}}else fistAt=0;
- white();ctx.drawImage(ink,0,0,W,H);
-}
-
-/* pop game: refractive soap bubbles */
-const B=[],FX=[];let score=0,best=0,spawnAt=0;
-try{best=+localStorage.getItem('aw-best')||0}catch{}
-function bubble(b){
- const g=ctx.createRadialGradient(b.x-b.r*.32,b.y-b.r*.36,b.r*.06,b.x,b.y,b.r);
- g.addColorStop(0,`hsla(${b.h} 95% 98% / .82)`);
- g.addColorStop(.55,`hsla(${b.h} 85% 76% / .14)`);
- g.addColorStop(.88,`hsla(${(b.h+55)%360} 90% 64% / .36)`);
- g.addColorStop(1,`hsla(${(b.h+110)%360} 85% 56% / .68)`);
- ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fillStyle=g;ctx.fill();
- ctx.strokeStyle=`hsla(${b.h} 75% 72% / .65)`;ctx.lineWidth=1.4;ctx.stroke();
- ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.ellipse(b.x-b.r*.38,b.y-b.r*.42,b.r*.24,b.r*.11,-.7,0,7);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.65)';ctx.beginPath();ctx.arc(b.x+b.r*.35,b.y+b.r*.4,b.r*.09,0,7);ctx.fill();
-}
-function pop(){
- white();const now=performance.now();
- if(now>spawnAt){spawnAt=now+620;const r=26+Math.random()*30;B.push({x:r+Math.random()*(W-2*r),y:H+r,r,v:1+Math.random()*1.8+score*.02,h:200+Math.random()*140})}
- const tips=allTips();
- for(let k=B.length-1;k>=0;k--){
-  const b=B[k];b.y-=b.v;
-  if(tips.some(t=>dist(t,b)<b.r+6)){
-   score++;tone(520+Math.random()*520,.18,'sine');
-   for(let j=0;j<16;j++){const a=Math.random()*6.28,s=2+Math.random()*4.5;FX.push({x:b.x,y:b.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h:b.h})}
-   if(score>best){best=score;try{localStorage.setItem('aw-best',best)}catch{}}
-   B.splice(k,1);continue;
-  }
-  if(b.y<-b.r){B.splice(k,1);continue}
-  bubble(b);
- }
- for(let k=FX.length-1;k>=0;k--){const f=FX[k];f.x+=f.vx;f.y+=f.vy;f.vy+=.14;f.l-=.03;if(f.l<=0){FX.splice(k,1);continue}
-  ctx.fillStyle=`hsla(${f.h} 85% 58% / ${f.l})`;ctx.beginPath();ctx.arc(f.x,f.y,3.6*f.l+.8,0,7);ctx.fill()}
- ctx.textAlign='left';ctx.fillStyle='#0f172a';ctx.font='800 34px '+DISP;ctx.fillText('Score '+score,24,68);
- ctx.fillStyle='#64748b';ctx.font='500 15px '+FONT;ctx.fillText('Best '+best,26,92);
-}
-
-/* signs */
-function signs(){
- white();ctx.textAlign='center';
- const txt=gest.length?gest.join('  +  '):'Show a hand';
- const sz=Math.max(28,Math.min(110,W/(txt.length*.55+1)));
- ctx.font='800 '+sz+'px '+DISP;
- ctx.fillStyle='rgba(15,23,42,.08)';ctx.fillText(txt,W/2,H*.44+5);
- ctx.fillStyle='#0f172a';ctx.fillText(txt,W/2,H*.44);
- ctx.fillStyle='#64748b';ctx.font='500 18px '+FONT;
- ctx.fillText('Open palm, Fist, Point, Peace, Thumbs up, Rock, Pinch',W/2,H*.44+52);
-}
-
-/* Realistic anatomical hand renderer for the main stage */
-function overlay(){
- for(const h of hands){
-  const isPinch=pinch(h);
-  /* Soft contact shadow */
-  ctx.save();
-  ctx.strokeStyle='rgba(15,23,42,.12)';ctx.lineCap='round';ctx.lineJoin='round';
-  for(const path of FINGERS){
-   for(let i=0;i<path.length-1;i++){
-    const a=h[path[i]],b=h[path[i+1]];
-    ctx.lineWidth=Math.max(8,22-i*3.2);
-    ctx.beginPath();ctx.moveTo(a.x+4,a.y+10);ctx.lineTo(b.x+4,b.y+10);ctx.stroke();
-   }
-  }
-  /* Tapered warm skin-tone segments with rim highlight */
-  for(const path of FINGERS){
-   for(let i=0;i<path.length-1;i++){
-    const a=h[path[i]],b=h[path[i+1]];
-    const w=Math.max(7.5,20-i*3);
-    const g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
-    g.addColorStop(0,'rgba(241,194,162,.86)');
-    g.addColorStop(1,'rgba(224,172,138,.82)');
-    ctx.strokeStyle=g;ctx.lineWidth=w;
-    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-    ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=Math.max(1.5,w*.22);
-    ctx.beginPath();ctx.moveTo(a.x-1.5,a.y-2);ctx.lineTo(b.x-1.5,b.y-2);ctx.stroke();
-   }
-  }
-  /* Palm fill */
-  ctx.beginPath();
-  [0,1,5,9,13,17].forEach((idx,k)=>k?ctx.lineTo(h[idx].x,h[idx].y):ctx.moveTo(h[idx].x,h[idx].y));
-  ctx.closePath();
-  const pg=ctx.createRadialGradient(h[9].x,h[9].y,6,h[0].x,h[0].y,130);
-  pg.addColorStop(0,'rgba(245,203,174,.72)');pg.addColorStop(1,'rgba(214,158,124,.58)');
-  ctx.fillStyle=pg;ctx.fill();
-  /* Knuckle & fingertip highlights */
-  for(let j=0;j<h.length;j++){
-   const p=h[j],tip=[4,8,12,16,20].includes(j);
-   ctx.beginPath();ctx.arc(p.x,p.y,tip?6.5:4.2,0,7);
-   ctx.fillStyle=tip?'rgba(255,245,238,.95)':'rgba(255,255,255,.55)';ctx.fill();
-   ctx.strokeStyle='rgba(120,72,48,.35)';ctx.lineWidth=1.2;ctx.stroke();
-  }
-  /* Pinch / pointer reticle */
-  const t=h[8];
-  if(isPinch)ctx.drawImage(glowSprite,t.x-26,t.y-26,52,52);
-  ctx.beginPath();ctx.arc(t.x,t.y,isPinch?14:11,0,7);
-  ctx.strokeStyle=isPinch?'#4f46e5':'rgba(79,70,229,.7)';ctx.lineWidth=2.5;ctx.stroke();
-  ctx.restore();
- }
-}
-
-/* Realistic hand rig on the camera preview */
-function pvDraw(){
- const w=pv.clientWidth,h=pv.clientHeight;pc.setTransform(pv.width/w,0,0,pv.height/h,0,0);pc.clearRect(0,0,w,h);
- raw.forEach((r,k)=>{
-  const Q=r.map(p=>({x:(1-p.x)*w,y:p.y*h}));
-  pc.lineCap='round';pc.lineJoin='round';
-  for(const path of FINGERS){
-   for(let i=0;i<path.length-1;i++){
-    const a=Q[path[i]],b=Q[path[i+1]];
-    pc.strokeStyle='rgba(241,194,162,.68)';pc.lineWidth=Math.max(3,8-i*1.3);
-    pc.beginPath();pc.moveTo(a.x,a.y);pc.lineTo(b.x,b.y);pc.stroke();
-   }
-  }
-  for(const[a,b]of BONES){pc.strokeStyle=FC[b<=4?0:b<=8?1:b<=12?2:b<=16?3:4];pc.lineWidth=1.8;pc.beginPath();pc.moveTo(Q[a].x,Q[a].y);pc.lineTo(Q[b].x,Q[b].y);pc.stroke()}
-  for(const p of Q){pc.beginPath();pc.arc(p.x,p.y,2.6,0,7);pc.fillStyle='#fff';pc.fill();pc.strokeStyle='#0f172a';pc.lineWidth=1.1;pc.stroke()}
-  const xs=Q.map(p=>p.x),ys=Q.map(p=>p.y),x0=Math.min(...xs)-8,y0=Math.min(...ys)-8,x1=Math.max(...xs)+8,y1=Math.max(...ys)+8;
-  pc.strokeStyle='#818cf8';pc.lineWidth=1.4;pc.setLineDash([4,3]);pc.strokeRect(x0,y0,x1-x0,y1-y0);pc.setLineDash([]);
-  const label=gest[k]||'Hand';pc.font='600 11px '+FONT;const tw=pc.measureText(label).width+14,ly=Math.max(2,y0-20);
-  pc.fillStyle='#4f46e5';pc.fillRect(x0,ly,tw,18);pc.fillStyle='#fff';pc.textAlign='left';pc.fillText(label,x0+7,ly+13);
- });
-}
-
-const MODES=['swarm','piano','draw','pop','signs','trails','ripples','fireworks','drums','theremin','rps'];
-const bar=$('.bar'),tab=$('#navTab');let navT;
-function nav(show){bar.classList.toggle('away',!show);tab.classList.toggle('shown',!show);tab.setAttribute('aria-label',show?'Hide modes':'Show modes');clearTimeout(navT);if(show)navAuto()}
-function navAuto(){clearTimeout(navT);navT=setTimeout(()=>nav(false),7000)}
-tab.onclick=()=>nav(bar.classList.contains('away'));
-bar.onpointerenter=()=>clearTimeout(navT);bar.onpointerleave=navAuto;
-bar.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){bar.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
-$('#mute').onclick=e=>{if(!audio)return;const on=audio.state==='running';on?audio.suspend():audio.resume();e.currentTarget.classList.toggle('off',on)};
-$('#pvt').onclick=e=>{e.currentTarget.classList.toggle('off',camBox.classList.toggle('hid'))};
-const step=d=>setMode(MODES[(MODES.indexOf(mode)+d+MODES.length)%MODES.length]);
-bar.querySelector('.arr.l').onclick=()=>step(-1);bar.querySelector('.arr.r').onclick=()=>step(1);
-const allTips=()=>hands.flatMap(h=>[4,8,12,16,20].map(i=>h[i]));
-const fade=a=>{ctx.fillStyle='rgba(248,250,252,'+a+')';ctx.fillRect(0,0,W,H)};
-const mid=h=>({x:(h[4].x+h[8].x)/2,y:(h[4].y+h[8].y)/2});
-function say(t,y,size=18,col='#64748b',font=FONT,w=500){ctx.textAlign='center';ctx.fillStyle=col;ctx.font=w+' '+size+'px '+font;ctx.fillText(t,W/2,y)}
-
-/* trails */
-function trails(){fade(.11);hands.forEach(h=>[4,8,12,16,20].forEach((i,k)=>{
- const p=h[i];ctx.drawImage(glowSprite,p.x-18,p.y-18,36,36);
- ctx.beginPath();ctx.arc(p.x,p.y,6.5,0,7);ctx.fillStyle=FC[k];ctx.fill();
-}))}
-
-/* ripples */
-const RIP=[];let ripAt=0;
-function ripples(){
- white();const n=performance.now(),fire=n>ripAt;if(fire)ripAt=n+90;
- if(fire)hands.forEach(h=>RIP.push({x:h[8].x,y:h[8].y,r:4,h:(n/8)%360,s:pinch(h)?5:3}));
- for(let k=RIP.length-1;k>=0;k--){const p=RIP[k];p.r+=p.s;const a=1-p.r/240;if(a<=0){RIP.splice(k,1);continue}
-  ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.strokeStyle=`hsla(${p.h} 82% 54% / ${a})`;ctx.lineWidth=2.6;ctx.stroke();
-  ctx.beginPath();ctx.arc(p.x-2,p.y-2,p.r*.96,-.8,1.2);ctx.strokeStyle=`rgba(255,255,255,${a*.65})`;ctx.lineWidth=1.4;ctx.stroke();
- }
- if(!hands.length)say('Move your finger over the water',H*.5);
-}
-
-/* fireworks */
-const FW=[];let fwAt=0;
-function fireworks(){
- fade(.18);const n=performance.now();
- hands.forEach(h=>{if(pinch(h)&&n>fwAt){fwAt=n+260;const hu=Math.random()*360,m=mid(h);tone(180+Math.random()*140,.5,'sine');
-  for(let j=0;j<46;j++){const a=Math.random()*6.28,s=1+Math.random()*5;FW.push({x:m.x,y:m.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h:hu+Math.random()*40})}}});
- for(let k=FW.length-1;k>=0;k--){const f=FW[k];f.x+=f.vx;f.y+=f.vy;f.vy+=.06;f.vx*=.985;f.l-=.014;if(f.l<=0){FW.splice(k,1);continue}
-  const sz=18*f.l+6;ctx.drawImage(glowSprite,f.x-sz/2,f.y-sz/2,sz,sz);
-  ctx.fillStyle=`hsla(${f.h} 88% 58% / ${f.l})`;ctx.beginPath();ctx.arc(f.x,f.y,2.8*f.l+.8,0,7);ctx.fill()}
-}
-
-/* drums */
-function noise(d,hp){if(!audio)return;const n=audio.sampleRate*d,b=audio.createBuffer(1,n,audio.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
- const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),t=audio.currentTime;s.buffer=b;f.type='highpass';f.frequency.value=hp;
- g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(audio.destination);s.start()}
-function kick(){if(!audio)return;const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
- o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);
- o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.35)}
-const PADS=[['Kick',kick,'#4f46e5'],['Snare',()=>noise(.18,1500),'#ec4899'],['Hat',()=>noise(.06,7000),'#10b981'],['Clap',()=>noise(.12,900),'#f59e0b']],padOn=[0,0,0,0],padK=[0,0,0,0];
-function drum(cx,cy,r,c,on,k,n){
- const ry=r*.46*(1-.07*k),bh=r*.62;
- ctx.fillStyle='rgba(15,23,42,.14)';ctx.beginPath();ctx.ellipse(cx,cy+bh+ry*.55,r*1.06,ry*.52,0,0,7);ctx.fill();
- const g=ctx.createLinearGradient(cx-r,0,cx+r,0);g.addColorStop(0,c);g.addColorStop(.3,c+'dd');g.addColorStop(.45,'#ffffff80');g.addColorStop(.6,c+'cc');g.addColorStop(1,c);
- ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx-r,cy+bh);ctx.ellipse(cx,cy+bh,r,ry,0,Math.PI,0,true);ctx.lineTo(cx+r,cy);ctx.closePath();ctx.fillStyle=g;ctx.fill();
- for(let i=-2;i<=2;i++){const q=i*.36;ctx.beginPath();ctx.arc(cx+q*r,cy+bh*.55+ry*Math.sqrt(1-q*q)*.9,3.4,0,7);ctx.fillStyle='#f8fafc';ctx.fill();ctx.strokeStyle='rgba(15,23,42,.4)';ctx.lineWidth=1;ctx.stroke()}
- const h=ctx.createRadialGradient(cx-r*.3,cy-ry*.35,2,cx,cy,r);h.addColorStop(0,'#fff');h.addColorStop(1,on?c+'66':'#e2e8f0');
- ctx.beginPath();ctx.ellipse(cx,cy,r,ry,0,0,7);ctx.fillStyle=h;ctx.fill();
- const m=ctx.createLinearGradient(cx-r,0,cx+r,0);m.addColorStop(0,'#f8fafc');m.addColorStop(.5,'#64748b');m.addColorStop(1,'#f8fafc');
- ctx.strokeStyle=m;ctx.lineWidth=7;ctx.stroke();
- if(k>.15){ctx.beginPath();ctx.ellipse(cx,cy,r*(1.02+(1-k)*.5),ry*(1.02+(1-k)*.5),0,0,7);ctx.strokeStyle=c+'77';ctx.lineWidth=2.2;ctx.stroke()}
- ctx.fillStyle=c;ctx.font='600 17px '+FONT;ctx.textAlign='center';ctx.fillText(n,cx,cy+6);
-}
-function drums(){
- white();const pw=W/4,r=Math.min(pw*.4,115),cy=H*.56,tp=allTips();
- PADS.forEach(([n,f,c],i)=>{
-  const cx=i*pw+pw/2,on=tp.some(t=>((t.x-cx)/r)**2+((t.y-cy)/(r*.7))**2<1);
-  if(on&&!padOn[i]){f();padK[i]=1}padOn[i]=on?1:0;padK[i]*=.9;
-  drum(cx,cy,r,c,on,padK[i],n);
- });
-}
-
-/* theremin */
-let thO=null,thG=null;
-function thStop(){if(thO){try{thO.stop()}catch{}thO=null}}
-function theremin(){
- white();const h=hands[0];
- if(h&&audio){
-  if(!thO){thO=audio.createOscillator();thG=audio.createGain();thO.type='sine';thG.gain.value=0;thO.connect(thG);thG.connect(audio.destination);thO.start()}
-  const t=h[9],f=120*Math.pow(2,(t.x/W)*3.2),v=Math.max(0,Math.min(.3,(1-t.y/H)*.35));
-  thO.frequency.setTargetAtTime(f,audio.currentTime,.03);thG.gain.setTargetAtTime(v,audio.currentTime,.05);
-  ctx.strokeStyle='rgba(79,70,229,.25)';ctx.lineWidth=9;ctx.beginPath();
-  for(let x=0;x<=W;x+=8){const y=H*.5+Math.sin(x*f/9000+performance.now()/200)*v*400;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
-  ctx.strokeStyle='#4f46e5';ctx.lineWidth=2.6;ctx.stroke();
-  say(Math.round(f)+' Hz',H*.22,44,'#0f172a',DISP,800);
- }else{if(thG&&audio)thG.gain.setTargetAtTime(0,audio.currentTime,.05);say('Left and right for pitch, up and down for volume',H*.45)}
-}
-
-/* rock paper scissors */
-const rp={s:'wait',t:0,you:'',cpu:'',res:'',a:0,b:0},MV={Fist:'Rock','Open palm':'Paper',Peace:'Scissors'},BEATS={Rock:'Scissors',Paper:'Rock',Scissors:'Paper'};
-function rps(){
- white();const n=performance.now(),el=n-rp.t;
- if(rp.s==='wait'){if(hands.length){rp.s='count';rp.t=n}}
- else if(rp.s==='count'&&el>3000){
-  rp.you=MV[gest[0]]||'';rp.cpu=['Rock','Paper','Scissors'][Math.random()*3|0];
-  rp.res=!rp.you?'No move':rp.you===rp.cpu?'Draw':BEATS[rp.you]===rp.cpu?'You win':'You lose';
-  if(rp.res==='You win')rp.a++;if(rp.res==='You lose')rp.b++;rp.s='show';rp.t=n;
- }else if(rp.s==='show'&&el>2400)rp.s='wait';
- const big=Math.min(120,W/6);
- if(rp.s==='count')say(String(Math.max(1,3-Math.floor(el/1000))),H*.45,big*1.3,'#4f46e5',DISP,800);
- else if(rp.s==='show'){say(rp.res,H*.42,big,'#0f172a',DISP,800);say('You: '+(rp.you||'?')+'    Computer: '+rp.cpu,H*.42+56,22,'#64748b')}
- else say('Show a hand to play',H*.45);
- ctx.textAlign='left';ctx.fillStyle='#0f172a';ctx.font='800 30px '+DISP;ctx.fillText('You '+rp.a+'  ·  Computer '+rp.b,24,68);
-}
-
-/* main loop */
-function loop(){
- try{
-  if(vid.currentTime!==lastT){
-   lastT=vid.currentTime;
-   const r=lm.detectForVideo(vid,performance.now());
-   raw=r.landmarks;gest=raw.map(gesture);
-   hands=smooth(raw.map(h=>h.map(p=>({x:(1-p.x)*W,y:p.y*H}))));
-   dn++;const n=performance.now();if(n-dt>500){badge.textContent='Live · '+Math.round(dn*1000/(n-dt))+' fps';dn=0;dt=n}
-  }
- }catch(e){console.warn(e)}
- ({swarm,piano,draw,pop,signs,trails,ripples,fireworks,drums,theremin,rps})[mode]();
- overlay();pvDraw();
- const has=hands.length>0;
- if(has!==seen){seen=has;camBox.classList.toggle('seen',has);hint.innerHTML=has?HINTS[mode]:NONE}
- requestAnimationFrame(loop);
-}
-
-function setMode(m){
- thStop();mode=m;document.querySelectorAll('.bar button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);if(on)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});navAuto();
- $('#clear').style.display=m==='draw'?'grid':'none';fistAt=0;white();hint.innerHTML=seen?HINTS[m]:NONE;
-}
-document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-$('#clear').onclick=()=>ictx.clearRect(0,0,W,H);
-function save(){cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='airwave.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})}
-$('#save').onclick=save;
-addEventListener('keydown',e=>{const k=+e.key,m=k>0&&k<10?MODES[k-1]:null;if(m)setMode(m);if(e.key==='ArrowRight'||e.key==='ArrowLeft')setMode(MODES[(MODES.indexOf(mode)+(e.key==='ArrowRight'?1:MODES.length-1))%MODES.length]);if(e.key==='h')nav(bar.classList.contains('away'));if(e.key==='c')ictx.clearRect(0,0,W,H);if(e.key==='s')save()});
-resize();hint.innerHTML=NONE;
-
-const BASE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-const MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-const go=$('#go'),goT=$('#goT'),ring=$('#ring'),stat=$('#stat'),err=$('#err');
-const T=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
-let libP,modelP,busy=false;
-async function loadLib(){try{return await import(BASE+'/vision_bundle.mjs')}catch(e){console.warn(e);return await import(BASE+'/+esm')}}
-async function getModel(){
- const r=await fetch(MODEL),len=+r.headers.get('content-length')||0,rd=r.body.getReader(),ch=[];let got=0;
- for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;if(busy&&len)stat.textContent='Loading hand model… '+Math.round(got/len*100)+'%'}
- return new Uint8Array(await new Blob(ch).arrayBuffer());
-}
-function preload(){
- libP=libP||loadLib().then(async lib=>({lib,fs:await lib.FilesetResolver.forVisionTasks(BASE+'/wasm')}));
- modelP=modelP||getModel();
- libP.catch(()=>{libP=null});modelP.catch(()=>{modelP=null});
-}
-preload();
-const make=(lib,fs,buf,delegate)=>lib.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf,delegate},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.45,minHandPresenceConfidence:.45,minTrackingConfidence:.45});
-go.onclick=async()=>{
- err.textContent='';go.disabled=true;goT.textContent='Connecting…';ring.classList.remove('done');ring.classList.add('load');busy=true;
- try{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error('insecure'),{name:'Insecure'});
-  audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
-  preload();stat.textContent='Allow camera access when your browser asks…';
-  const [stream]=await T(Promise.all([navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:60},facingMode:'user'},audio:false}),libP,modelP]),60000);
-  vid.srcObject=stream;await vid.play();camBox.classList.add('live');pvSize();
-  stat.textContent='Starting hand tracking…';
-  const{lib,fs}=await libP,buf=await modelP;
-  try{lm=await T(make(lib,fs,buf.slice(),'GPU'),6000)}catch(e){console.warn('GPU unavailable, using CPU',e);lm=await T(make(lib,fs,buf.slice(),'CPU'),20000)}
-  ring.classList.replace('load','done');goT.textContent='Connected';stat.textContent='';
-  await new Promise(r=>setTimeout(r,550));
-  intro.classList.add('hide');$('.tools').style.display='flex';navAuto();loop();
- }catch(x){
-  console.error(x);busy=false;go.disabled=false;goT.textContent='Try again';stat.textContent='';ring.classList.remove('load','done');
-  const n=x&&x.name;
-  err.textContent=
-   n==='NotAllowedError'?'Camera access was blocked. Click the camera icon in your address bar, allow it, then try again.':
-   n==='NotFoundError'?'No camera found. Connect one and try again.':
-   n==='NotReadableError'?'Your camera is being used by another app. Close it and try again.':
-   n==='Insecure'?'Camera needs a secure page. Open this file through localhost or an https link, not by double-clicking it.':
-   n==='Error'&&x.message==='timeout'?'Loading took too long. Check your internet connection and try again.':'Could not load hand tracking. Check your internet connection (it loads from a CDN) and try again.';
- }
-};
-</script>
+  <div class="shell">
+    <header>
+      <img class="brand-icon" src="./driflare-icon.svg" alt="">
+      <div>
+        <div class="brand-name">DRIFLARE</div>
+        <div class="brand-label">A collection by Mr Vyron</div>
+      </div>
+    </header>
+    <main>
+      <p class="eyebrow">Project library</p>
+      <h1>Small tools.<br>Big ideas.</h1>
+      <p class="intro">Choose a project to explore. More creative tools and experiments will find a home here.</p>
+      <section class="projects" aria-label="Available projects">
+        <a class="project" href="./airwave/" aria-label="Open Airwave">
+          <div class="art"><img src="./airwave-preview.svg" alt="Airwave interactive hand-play preview"></div>
+          <div class="project-copy">
+            <div class="project-title"><h2>Airwave</h2><span class="arrow" aria-hidden="true">↗</span></div>
+            <p>Play music, paint with light, pop bubbles and move a swarm using hand gestures.</p>
+          </div>
+        </a>
+        <a class="project" href="./AirSocialLogo/" aria-label="Open AirSocialLogo">
+          <div class="art social-art" aria-hidden="true">
+            <span>◎</span><span>f</span><span>▶</span><span>in</span>
+          </div>
+          <div class="project-copy">
+            <div class="project-title"><h2>AirSocialLogo</h2><span class="arrow" aria-hidden="true">↗</span></div>
+            <p>Choose social icons, customize their look and export ready-to-use website code.</p>
+          </div>
+        </a>
+      </section>
+    </main>
+    <footer>Made by Mr Vyron · Driflare</footer>
+  </div>
 </body>
 </html>
