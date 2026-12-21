@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+if(location.hostname==='0.0.0.0'){
+ const url=new URL(location.href);url.hostname='localhost';location.replace(url.href);
+}else if(location.protocol==='http:'&&location.hostname==='mrvyron.driflare.com'){
+ location.replace(location.href.replace(/^http:/,'https:'));
+}
+</script>
 <title>Airwave: play, paint and move things with your hands</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
